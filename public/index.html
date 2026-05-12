@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>居酒屋 KDS</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    #status { color: green; margin-bottom: 20px; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    #log { margin-top: 20px; border: 1px solid #ccc; padding: 10px; height: 200px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <h1>居酒屋 KDS テスト</h1>
+  <div id="status">接続中...</div>
+  <button onclick="sendOrder()">生ビール 1つ 注文する</button>
+  <div id="log"></div>
+
+  <script>
+    const ws = new WebSocket('ws://localhost:3000');
+    const status = document.getElementById('status');
+    const log = document.getElementById('log');
+
+    ws.onopen = () => {
+      status.textContent = 'WebSocket 接続済み';
+    };
+
+    ws.onmessage = (e) => {
+      const order = JSON.parse(e.data);
+      const p = document.createElement('p');
+      p.textContent = `[${order.table}] ${order.item} が届きました`;
+      log.appendChild(p);
+    };
+
+    function sendOrder() {
+      const order = {
+        table: '1番',
+        item: '生ビール',
+        qty: 1
+      };
+      ws.send(JSON.stringify(order));
+    }
+  </script>
+</body>
+</html>
